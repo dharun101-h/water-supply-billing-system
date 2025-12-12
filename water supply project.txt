@@ -1,0 +1,166 @@
+import java.util.*;
+
+class Customer {
+    int id;
+    String name;
+    String phone;
+    String address;
+    String meterId;
+    double lastBillAmount = 0;
+    boolean billPaid = true;
+
+    Customer(int id, String name, String phone, String address, String meterId) {
+        this.id = id;
+        this.name = name;
+        this.phone = phone;
+        this.address = address;
+        this.meterId = meterId;
+    }
+}
+
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+    static HashMap<Integer, Customer> customers = new HashMap<>();
+
+    static int customerCounter = 1;
+    static double tariff = 5.0; // per unit rate
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n===== WATER BILLING SYSTEM =====");
+            System.out.println("1. Add Customer");
+            System.out.println("2. Generate Bill");
+            System.out.println("3. Pay Bill");
+            System.out.println("4. View Customer Details");
+            System.out.println("5. Exit");
+            System.out.print("Enter choice: ");
+
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1 -> addCustomer();
+                case 2 -> generateBill();
+                case 3 -> payBill();
+                case 4 -> viewCustomer();
+                case 5 -> {
+                    System.out.println("Exiting...");
+                    return;
+                }
+                default -> System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    // ---------------- ADD CUSTOMER ----------------
+
+    static void addCustomer() {
+        System.out.print("Enter customer name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter phone number: ");
+        String phone = sc.nextLine();
+
+        System.out.print("Enter address: ");
+        String address = sc.nextLine();
+
+        System.out.print("Assign Meter ID: ");
+        String meterId = sc.nextLine();
+
+        Customer c = new Customer(customerCounter, name, phone, address, meterId);
+        customers.put(customerCounter, c);
+
+        System.out.println("Customer added successfully with ID: " + customerCounter);
+        customerCounter++;
+    }
+
+
+    // ---------------- GENERATE BILL ----------------
+
+    static void generateBill() {
+        System.out.print("Enter customer ID: ");
+        int id = sc.nextInt();
+
+        if (!customers.containsKey(id)) {
+            System.out.println("Customer not found!");
+            return;
+        }
+
+        Customer c = customers.get(id);
+
+        System.out.print("Enter water units consumed: ");
+        int units = sc.nextInt();
+
+        c.lastBillAmount = units * tariff;
+        c.billPaid = false;
+
+        System.out.println("\n----- BILL GENERATED -----");
+        System.out.println("Customer: " + c.name);
+        System.out.println("Units: " + units);
+        System.out.println("Amount: Rs " + c.lastBillAmount);
+        System.out.println("--------------------------");
+    }
+
+
+    // ---------------- PAY BILL ----------------
+
+    static void payBill() {
+        System.out.print("Enter customer ID: ");
+        int id = sc.nextInt();
+
+        if (!customers.containsKey(id)) {
+            System.out.println("Customer not found!");
+            return;
+        }
+
+        Customer c = customers.get(id);
+
+        if (c.billPaid) {
+            System.out.println("No pending bill!");
+            return;
+        }
+
+        System.out.println("Pending amount: Rs " + c.lastBillAmount);
+        System.out.print("Confirm payment? (yes/no): ");
+        String pay = sc.next();
+
+        if (pay.equalsIgnoreCase("yes")) {
+            c.billPaid = true;
+            System.out.println("Payment successful!");
+
+            System.out.println("\n----- PAYMENT RECEIPT -----");
+            System.out.println("Customer: " + c.name);
+            System.out.println("Amount Paid: Rs " + c.lastBillAmount);
+            System.out.println("Status: PAID");
+            System.out.println("---------------------------");
+        } else {
+            System.out.println("Payment cancelled.");
+        }
+    }
+
+
+    // ---------------- VIEW CUSTOMER DETAILS ----------------
+
+    static void viewCustomer() {
+        System.out.print("Enter customer ID: ");
+        int id = sc.nextInt();
+
+        if (!customers.containsKey(id)) {
+            System.out.println("Customer not found!");
+            return;
+        }
+
+        Customer c = customers.get(id);
+
+        System.out.println("\n---- CUSTOMER DETAILS ----");
+        System.out.println("ID: " + c.id);
+        System.out.println("Name: " + c.name);
+        System.out.println("Phone: " + c.phone);
+        System.out.println("Address: " + c.address);
+        System.out.println("Meter ID: " + c.meterId);
+        System.out.println("Last Bill: Rs " + c.lastBillAmount);
+        System.out.println("Status: " + (c.billPaid ? "PAID" : "UNPAID"));
+        System.out.println("--------------------------");
+    }
+}
